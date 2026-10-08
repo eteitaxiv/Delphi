@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Delphi</title>
+  <meta name="description" content="A private, cited-answer oracle powered by Exa.">
+  <meta name="theme-color" content="#F7F1E5">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="search" type="application/opensearchdescription+xml" title="Delphi" href="/opensearch.xml">
+  <link rel="apple-touch-icon" href="/icons/icon-180.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Delphi">
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/fraunces-normal-latin.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/literata-normal-latin.woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <a class="skip" href="#ask-input">Skip to ask box</a>
+    <aside class="sidebar" id="sidebar" aria-label="Past questions">
+      <div class="sidebar-head">
+        <button class="wordmark" id="new-thread" title="New question (Ctrl/Cmd+K)">
+          <svg class="oracle" viewBox="0 0 40 40" aria-hidden="true">
+            <path d="M20 3c9.4 0 17 7.6 17 17s-7.6 17-17 17S3 29.4 3 20 10.6 3 20 3Z" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45"/>
+            <path d="M14 27V13l5.7 8.6L26 13v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Delphi</span>
+        </button>
+        <button class="icon-only mobile-close" id="sidebar-close" aria-label="Close sidebar">✕</button>
+      </div>
+      <form class="search-wrap" id="thread-search-form" method="get" action="/" role="search">
+        <svg class="search-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m12.5 12.5 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input id="thread-search" name="ask" type="search" placeholder="Search questions" autocomplete="off" spellcheck="false" aria-label="Search questions">
+      </form>
+      <nav class="thread-list" id="thread-list" aria-live="polite"></nav>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+    <main class="conversation">
+      <header class="topbar">
+        <button class="icon-only mobile-menu" id="sidebar-open" aria-label="Open past questions">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <div class="thread-title" id="thread-title">New question</div>
+      </header>
+
+      <section class="messages" id="messages" aria-live="polite">
+        <div class="empty" id="empty">
+          <div class="oracle-mark" aria-hidden="true">
+            <svg viewBox="0 0 96 96">
+              <circle cx="48" cy="48" r="42" fill="none" stroke="var(--accent)" stroke-width="1.2" opacity=".35"/>
+              <path d="M33 66V30l15 23 15-23v36" fill="none" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="home-title">
+            <h1>Delphi</h1>
+            <p>Ask anything and get a cited answer.</p>
+          </div>
+          <form class="home-composer" id="home-form" autocomplete="off">
+            <label class="visually-hidden" for="home-input">Your question</label>
+            <textarea id="home-input" rows="2" placeholder="Ask anything" maxlength="2000"></textarea>
+            <button id="home-ask" class="ask-button" type="submit" aria-label="Ask">
+              <svg class="send" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="stop-square" aria-hidden="true"></span>
+            </button>
+          </form>
+          <div class="home-hint"><kbd>Enter</kbd> ask · <kbd>Shift Enter</kbd> newline</div>
+        </div>
+      </section>
+
+      <form class="composer-wrap" id="composer" autocomplete="off">
+        <div class="composer">
+          <label class="visually-hidden" for="ask-input">Your question</label>
+          <textarea id="ask-input" rows="1" placeholder="Ask anything…" aria-label="Your question" maxlength="2000"></textarea>
+          <button id="ask-button" class="ask-button" type="submit" aria-label="Ask">
+            <svg class="send" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="stop-square" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="composer-hint" id="composer-hint"><kbd>Enter</kbd> ask · <kbd>Shift Enter</kbd> newline · <kbd>Esc</kbd> stop</div>
+      </form>
+    </main>
+  </div>
+
+  <template id="message-template">
+    <article class="turn">
+      <header class="question-header"><span class="q-mark">Q</span><h2 class="question"></h2></header>
+      <div class="answer-block">
+        <div class="answer"></div>
+        <div class="answer-meta"></div>
+        <div class="sources"></div>
+        <div class="followups"></div>
+      </div>
+    </article>
+  </template>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

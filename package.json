@@ -1,0 +1,24 @@
+{
+  "name": "delphi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Self-hosted, Exa-powered Q&A app",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@fastify/static": "^10.1.5",
+    "better-sqlite3": "^12.2.0",
+    "fastify": "^5.9.0",
+    "nanoid": "^5.1.5"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true
+  }
+}
