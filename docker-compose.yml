@@ -1,0 +1,19 @@
+services:
+  delphi:
+    build: .
+    container_name: Delphi
+    ports:
+      - "127.0.0.1:8585:8585"
+    user: 1001:1001
+    volumes:
+      - ./data:/app/data
+    env_file:
+      - .env
+    environment:
+      - TZ=Europe/Istanbul
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8585/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
