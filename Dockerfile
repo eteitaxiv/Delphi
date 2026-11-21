@@ -6,6 +6,7 @@ RUN apk add --no-cache python3 make g++ && npm ci --omit=dev
 FROM node:22-alpine
 ENV NODE_ENV=production TZ=Europe/Istanbul
 WORKDIR /app
+RUN apk upgrade --no-cache && npm install -g npm@latest
 COPY --from=build /app/node_modules ./node_modules
 COPY package.json package-lock.json ./
 COPY src ./src
