@@ -26,7 +26,7 @@ app.addHook('onRequest', async (request, reply) => {
   if (request.url.startsWith('/api/')) reply.header('Cache-Control', 'no-store');
 });
 
-const version = '1.1.0';
+const version = '1.2.0';
 await registerRoutes(app, { db, config, exa, logger: app.log, version });
 
 app.addHook('onClose', async () => db.close());

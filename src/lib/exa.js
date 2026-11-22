@@ -77,8 +77,8 @@ export class ExaClient {
     return body;
   }
 
-  async askStream(query) {
-    const response = await this.postWithRetries(this.buildAskRequest(query, { stream: true }));
+  async askStream(query, { signal = null } = {}) {
+    const response = await this.postWithRetries(this.buildAskRequest(query, { stream: true }), { signal });
     if (!response.body) throw new ExaError('Exa returned no response body', { code: 502, tag: 'EMPTY_STREAM' });
     return response;
   }

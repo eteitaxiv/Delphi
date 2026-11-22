@@ -14,7 +14,7 @@ docker compose up -d --build   # deploy (home server; binds 127.0.0.1:8585 only)
 
 - Node >= 22 required (`engines` field). Tests run with plain `npm test`; there is no lint/format config.
 - No `.env` in the repo — copy `.env.example` and set `EXA_API_KEY` to run against real Exa. Tests never need a key.
-- Not a git repo (currently). The Dockerfile uses `npm ci`, so `package-lock.json` must exist and stay in sync.
+- Git repo (github.com/eteitaxiv/Delphi). Deploy on hel: `cd /home/gerge/docker/compose/delphi && git pull && docker compose up -d --build`. The Dockerfile uses `npm ci`, so `package-lock.json` must exist and stay in sync.
 
 ## The one hard product rule: NO MONEY UI
 
@@ -43,6 +43,10 @@ test/                    node:test unit + integration tests (fake Exa server)
 - Frontend consumes the stream with `fetch` + `response.body.getReader()` (app.js ~line 300), parsing `event:`/`data:` blocks manually — not `EventSource`, because it's a POST.
 
 **Flow for asking a question:** frontend `POST /api/threads` (creates thread, 201) → `POST /api/threads/:id/messages` → SSE stream. Follow-up questions in an existing thread get context composed server-side (`threadHistoryQuery` in routes.js: previous question ≤500 chars + answer ≤1500 chars prepended to the query, since Exa `/answer` is stateless).
+
+**Agent API:** `POST /api/ask` is the non-streaming twin of the SSE ask route — one JSON in (`{question, threadId?}`), one JSON out (answer, citations with ordinals, follow-ups, and an `askFollowUp` link for the next round). Both routes share the `runExaStream` pipeline helper and the single `activeStream` mutex. No auth: the tailnet is the auth layer, same as the UI.
+
+**Node version trap:** client-disconnect detection must hook `request.raw.socket.on('close')`, NOT `request.raw.on('close')`. On Node >= 24 `IncomingMessage` emits `'close'` when the request body is consumed (~30 ms in), which instantly aborts every ask; the socket keeps the real connection-close semantics on all versions. Docker runs Node 22 (where either works), so this only bites on newer hosts — it did, on Node 26.
 
 **Concurrency:** a single module-level `activeStream` mutex in `registerRoutes` allows one question in flight; a second gets `409 BUSY`. Upstream fetch has a 90s timeout (`UPSTREAM_TIMEOUT_MS`) via AbortController; client disconnect aborts upstream too. On abort, the partial answer is **not** saved — the question is marked `status='interrupted'` (and interrupted questions are excluded from follow-up context in `threadHistoryForContext`).
 

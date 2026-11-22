@@ -234,6 +234,7 @@ No cost, balance, or spend fields. Do not reintroduce money counters to the sche
 | `/api/threads/:id` | GET | Full thread: messages + citations (for reopening history). |
 | `/api/threads/:id` | DELETE | Delete thread (and children, cascade). |
 | `/api/threads/:id/messages` | POST | **Ask.** Body: `{ "question": "…" }`. Returns SSE stream. |
+| `/api/ask` | POST | **Ask, non-streaming (agent API).** Body: `{ "question": "…", "threadId": "…" }` — `threadId` omitted for a new thread, passed for a follow-up. Returns one JSON: answer, citations, follow-ups, and the `askFollowUp` link. Shares the single in-flight stream with the UI (409 BUSY). |
 | `/api/status` | GET | Key validity and version only (no financial data). |
 | `/api/health` | GET | Liveness for Docker healthcheck (checks DB writable + key present). |
 
